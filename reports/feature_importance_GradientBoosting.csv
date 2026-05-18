@@ -1,0 +1,13 @@
+feature,importance
+machine_type_Pump,0.0012060719484299875
+machine_type_CNC,0.0016635475150758694
+machine_type_Robotic Arm,0.0016635475150758694
+machine_type_Compressor,0.005572884175504234
+operating_mode_idle,0.007652318569349092
+operating_mode_peak,0.009690164275317081
+hours_since_maintenance,0.009856519026824695
+pressure_level,0.02445414847161569
+vibration_rms,0.07207319609066334
+temperature_motor,0.07964233728425865
+current_phase_avg,0.09453108754418793
+rpm,0.2176751923476814

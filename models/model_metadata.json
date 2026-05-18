@@ -1,0 +1,76 @@
+{
+  "model_name": "GradientBoosting",
+  "metrics": [
+    {
+      "accuracy": 0.9101684341859014,
+      "precision": 0.6408450704225352,
+      "recall": 0.8946629213483146,
+      "f1": 0.7467760844079718,
+      "roc_auc": 0.9588318939865564,
+      "pr_auc": 0.8376113618825974,
+      "cv_f1_mean": 0.745012843982108,
+      "cv_f1_std": 0.010736374196976489,
+      "model": "LogisticRegression"
+    },
+    {
+      "accuracy": 0.9513412351840299,
+      "precision": 0.7740825688073395,
+      "recall": 0.9480337078651685,
+      "f1": 0.8522727272727273,
+      "roc_auc": 0.9909275216450514,
+      "pr_auc": 0.9506689946080504,
+      "cv_f1_mean": 0.861096910992312,
+      "cv_f1_std": 0.006457367875347446,
+      "model": "RandomForest"
+    },
+    {
+      "accuracy": 0.9557080474111042,
+      "precision": 0.7931844888366627,
+      "recall": 0.9480337078651685,
+      "f1": 0.8637236084452975,
+      "roc_auc": 0.9909672876563558,
+      "pr_auc": 0.9532044872340136,
+      "cv_f1_mean": 0.8732592359521625,
+      "cv_f1_std": 0.014037017032761877,
+      "model": "GradientBoosting"
+    },
+    {
+      "accuracy": 0.9475982532751092,
+      "precision": 0.7674418604651163,
+      "recall": 0.9269662921348315,
+      "f1": 0.8396946564885496,
+      "roc_auc": 0.982865648473945,
+      "pr_auc": 0.8971899453582615,
+      "cv_f1_mean": 0.8376203930819596,
+      "cv_f1_std": 0.009066292549417368,
+      "model": "MLP"
+    }
+  ],
+  "best_metrics": {
+    "accuracy": 0.9557080474111042,
+    "precision": 0.7931844888366627,
+    "recall": 0.9480337078651685,
+    "f1": 0.8637236084452975,
+    "roc_auc": 0.9909672876563558,
+    "pr_auc": 0.9532044872340136,
+    "cv_f1_mean": 0.8732592359521625,
+    "cv_f1_std": 0.014037017032761877
+  },
+  "features": {
+    "numeric": [
+      "vibration_rms",
+      "temperature_motor",
+      "current_phase_avg",
+      "pressure_level",
+      "rpm",
+      "hours_since_maintenance",
+      "ambient_temp"
+    ],
+    "categorical": [
+      "machine_type",
+      "operating_mode"
+    ]
+  },
+  "target": "failure_within_24h",
+  "task": "binary_classification"
+}
