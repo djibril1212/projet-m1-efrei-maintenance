@@ -1,0 +1,15 @@
+feature,mean_abs_shap
+rpm,1.9790394524044568
+temperature_motor,1.8009955585678006
+vibration_rms,1.0914995679589048
+current_phase_avg,0.9632455541075802
+hours_since_maintenance,0.585611348871104
+pressure_level,0.5057345315072722
+operating_mode_idle,0.35968149843963426
+machine_type_Compressor,0.2589473533614743
+operating_mode_peak,0.14352749179539895
+machine_type_CNC,0.13499022620460702
+machine_type_Pump,0.1245841373829397
+ambient_temp,0.11999567889767562
+machine_type_Robotic Arm,0.07656070851185216
+operating_mode_normal,0.05167428574982821

@@ -24,6 +24,8 @@ Le système couvre l'intégralité du pipeline Data Science :
 
 ## Résultats
 
+### Baseline (4 modèles comparés)
+
 | Modèle              | Accuracy | Precision | Recall | F1    | ROC-AUC | PR-AUC | CV F1 (5-fold)  |
 |---------------------|----------|-----------|--------|-------|---------|--------|-----------------|
 | LogisticRegression  | 0.910    | 0.641     | 0.895  | 0.747 | 0.959   | 0.838  | 0.745 ± 0.011   |
@@ -31,7 +33,17 @@ Le système couvre l'intégralité du pipeline Data Science :
 | **GradientBoosting**| **0.956**| **0.793** | **0.948** | **0.864** | **0.991** | **0.953** | **0.873 ± 0.014** |
 | MLP (DL)            | 0.948    | 0.767     | 0.927  | 0.840 | 0.983   | 0.897  | 0.838 ± 0.009   |
 
-**Modèle retenu : Gradient Boosting** — meilleur compromis F1 + ROC-AUC + stabilité CV.
+### Après tuning + optimisation du seuil
+
+| | F1 | Precision | Recall | FN | FP |
+|---|---|---|---|---|---|
+| GB baseline @ seuil 0.5  | 0.864 | 0.793 | 0.948 | 39 | 175 |
+| GB tuné @ seuil 0.5       | 0.891 | 0.843 | 0.945 | 39 | 126 |
+| **GB tuné @ seuil 0.832** | **0.917** | **0.961** | 0.877 | 67 | **49** |
+| GB tuné @ seuil 0.073 (min coût) | 0.821 | 0.706 | **0.992** | **6** | 301 |
+
+**Modèle retenu : Gradient Boosting tuné** (CV F1 = 0.903 ± 0.007), avec seuil 0.832 en
+production (configurable à 0.073 pour zero-miss en cas critique).
 
 ## Architecture
 
@@ -65,8 +77,15 @@ pip install -r requirements.txt
 ### 1. Re-entraîner les modèles
 
 ```bash
-python -m src.eda     # génère les figures EDA
-python -m src.train   # entraîne et compare 4 modèles, sauvegarde best_model.joblib
+python -m src.eda             # génère les figures EDA
+python -m src.train           # baseline : entraîne et compare 4 modèles
+python -m src.run_advanced    # AVANCÉ : tuning + threshold optim + erreurs + SHAP (~3 min)
+```
+
+### 1bis. Tests
+
+```bash
+python -m pytest              # 36 tests : preprocessing + API + modèle (~1 sec)
 ```
 
 ### 2. Lancer l'API REST
@@ -121,8 +140,9 @@ python predict.py --vibration 3.2 --temp 85 --rpm 2400 --hours 350 --type CNC --
 | Méthode | Route             | Description                                                    |
 |---------|-------------------|----------------------------------------------------------------|
 | GET     | `/health`         | État du service et chargement modèle                           |
-| GET     | `/model-info`     | Nom, métriques, features attendues                             |
-| POST    | `/predict`        | Prédiction sur un échantillon capteur                          |
+| GET     | `/model-info`     | Nom, métriques, features attendues, seuil optimal, tuning      |
+| GET     | `/explain`        | Top features SHAP (explication globale)                        |
+| POST    | `/predict`        | Prédiction sur un échantillon (utilise seuil optimisé)         |
 | POST    | `/predict/batch`  | Prédictions multiples                                          |
 
 Validation des entrées via Pydantic v2 (types + bornes) → 422 si entrée invalide.

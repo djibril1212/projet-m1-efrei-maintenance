@@ -40,17 +40,19 @@ app.add_middleware(
 
 _model = None
 _metadata: dict = {}
+_threshold: float = 0.5
 
 
 @app.on_event("startup")
 def _load_artifacts():
-    global _model, _metadata
+    global _model, _metadata, _threshold
     if not MODEL_PATH.exists():
         raise RuntimeError(f"Modèle introuvable : {MODEL_PATH}. Lancez d'abord `python -m src.train`.")
     _model = joblib.load(MODEL_PATH)
     if META_PATH.exists():
         with open(META_PATH) as f:
             _metadata = json.load(f)
+        _threshold = float(_metadata.get("optimal_threshold", 0.5))
 
 
 class SensorReading(BaseModel):
@@ -87,7 +89,7 @@ class PredictionResponse(BaseModel):
     failure_probability: float
     failure_prediction: int
     risk_level: str
-    threshold: float = 0.5
+    threshold: float
     model_name: str
 
 
@@ -110,6 +112,20 @@ def model_info():
         "target": _metadata.get("target"),
         "features": _metadata.get("features"),
         "best_metrics": _metadata.get("best_metrics"),
+        "optimal_threshold": _metadata.get("optimal_threshold"),
+        "metrics_at_optimal_threshold": _metadata.get("metrics_at_optimal_threshold"),
+        "tuning": _metadata.get("tuning"),
+    }
+
+
+@app.get("/explain")
+def explain():
+    """Top features SHAP — explication globale du modèle."""
+    if not _metadata:
+        raise HTTPException(status_code=503, detail="Metadata non disponibles.")
+    return {
+        "method": "SHAP TreeExplainer (sample of 500 test rows)",
+        "top_features": _metadata.get("shap_top_features", []),
     }
 
 
@@ -130,12 +146,12 @@ def predict(reading: SensorReading):
     try:
         df = pd.DataFrame([reading.model_dump()])
         proba = float(_model.predict_proba(df)[0, 1])
-        pred = int(proba >= 0.5)
+        pred = int(proba >= _threshold)
         return PredictionResponse(
             failure_probability=round(proba, 4),
             failure_prediction=pred,
             risk_level=_risk_label(proba),
-            threshold=0.5,
+            threshold=round(_threshold, 4),
             model_name=_metadata.get("model_name", "unknown"),
         )
     except Exception as e:
@@ -146,12 +162,14 @@ def predict(reading: SensorReading):
 def predict_batch(readings: list[SensorReading]):
     if _model is None:
         raise HTTPException(status_code=503, detail="Modèle non chargé.")
+    if not readings:
+        return []
     df = pd.DataFrame([r.model_dump() for r in readings])
     probas = _model.predict_proba(df)[:, 1]
     return [
         {
             "failure_probability": round(float(p), 4),
-            "failure_prediction": int(p >= 0.5),
+            "failure_prediction": int(p >= _threshold),
             "risk_level": _risk_label(float(p)),
         }
         for p in probas

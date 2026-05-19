@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { Factory, LayoutDashboard, Activity, GitCompare, Mail, Menu, X } from "lucide-react";
+import { Factory, LayoutDashboard, Activity, GitCompare, Mail, Menu, X, Brain } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,7 @@ const links = [
   { href: "/", label: "Accueil", icon: Factory },
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/predict", label: "Prédire", icon: Activity },
+  { href: "/explain", label: "Explain", icon: Brain },
   { href: "/compare", label: "Comparer", icon: GitCompare },
   { href: "/contact", label: "Contact", icon: Mail },
 ];

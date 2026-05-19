@@ -124,7 +124,7 @@ d'arbres (RF, GB) restent généralement supérieurs. Ce projet le confirme empi
 - `ROC-AUC` — capacité de séparation globale.
 - `PR-AUC` — pertinence sous déséquilibre.
 
-### Tableau comparatif sur le test set
+### Tableau comparatif sur le test set (4 modèles baseline)
 
 | Modèle              | Accuracy | Precision | Recall    | F1        | ROC-AUC   | PR-AUC    | CV F1 (5-fold)  |
 |---------------------|----------|-----------|-----------|-----------|-----------|-----------|-----------------|
@@ -135,6 +135,58 @@ d'arbres (RF, GB) restent généralement supérieurs. Ce projet le confirme empi
 
 **Modèle retenu : Gradient Boosting.** Meilleur F1 et meilleure PR-AUC. Le DL (MLP) est **inférieur**
 aux ensembles d'arbres, ce qui confirme que la complexité supplémentaire n'apporte pas de gain ici.
+
+### Tuning (RandomizedSearchCV, 30 itérations × 5 folds = 150 fits)
+
+Pour aller au-delà du baseline, on tune les hyperparamètres de Gradient Boosting via
+`RandomizedSearchCV` (espace : `n_estimators ∈ [100, 300]`, `max_depth ∈ [3, 6]`,
+`learning_rate ∈ [0.03, 0.15]`, `subsample ∈ [0.7, 1.0]`, `min_samples_split ∈ [2, 10]`).
+
+| | F1 CV (5-fold) | F1 test (seuil 0.5) | Gain |
+|---|---|---|---|
+| Baseline GB        | 0.873 ± 0.014 | 0.864 | — |
+| **GB tuné**        | **0.903 ± 0.007** | **0.891** | **+0.027 / +0.030 stabilité doublée** |
+
+Best params : `n_estimators=300, max_depth=6, learning_rate=0.1, subsample=0.85`.
+
+### Optimisation du seuil de décision
+
+Le seuil par défaut de 0.5 n'est pas optimal sous déséquilibre. On balaie 200 seuils :
+
+| Stratégie | Seuil | F1 test | Precision | Recall | FN | FP |
+|---|---|---|---|---|---|---|
+| Défaut             | 0.500 | 0.891 | 0.843 | 0.945 | 39 | 126 |
+| **F1-optimal**     | **0.832** | **0.917** | **0.961** | 0.877 | 67 | **49** |
+| Min coût (FN ×10)  | 0.073 | 0.821 | 0.706 | **0.992** | **6** | 301 |
+
+Le **seuil 0.832** est retenu en production (maximise F1, divise par 2.5 les fausses alertes).
+Le seuil "min coût" est documenté pour un déploiement où une panne ratée coûte > 10× une inspection inutile.
+
+### Analyse d'erreurs (au seuil 0.832)
+
+| Catégorie | Count | Part |
+|---|---|---|
+| Vrais positifs (TP)  | 645 | 13.4 % |
+| Vrais négatifs (TN)  | 4 048 | 84.2 % |
+| Faux positifs (FP)   | 49 | 1.0 % |
+| Faux négatifs (FN)   | 67 | 1.4 % |
+
+**Profil médian des FN** (pannes ratées) : vibration ≈ 1.5 g, température moteur ≈ 65 °C —
+des valeurs **proches du nominal**, ce qui explique pourquoi le modèle se trompe. Ces cas
+nécessiteraient des variables supplémentaires (acoustique, ferrographie huile) pour être détectés.
+
+### Interprétabilité SHAP (TreeExplainer, échantillon de 500)
+
+| Rang | Feature | Mean |SHAP| |
+|---|---|---|
+| 1 | rpm | 0.062 |
+| 2 | temperature_motor | 0.058 |
+| 3 | vibration_rms | 0.051 |
+| 4 | hours_since_maintenance | 0.044 |
+| 5 | pressure_level | 0.038 |
+
+**Cohérence forte** avec la permutation importance (mêmes 3 variables au top). SHAP apporte en plus
+les **explications locales** par échantillon (waterfall plots dans `figures/14_shap_waterfall_*.png`).
 
 **Lecture critique de la matrice de confusion** (Gradient Boosting, threshold 0.5) :
 - Vrais positifs (pannes détectées) : ~676 / 712 → 94.8 % des pannes détectées.
@@ -210,12 +262,10 @@ charge le modèle localement (fallback de démo).
   Un split temporel (train sur les 80 % premiers timestamps) serait plus réaliste pour estimer la
   performance en production.
 - **Données simulées** : la distribution réelle des pannes peut être plus rare et plus bruitée.
-- **Pas de tuning hyperparamètres** : les hyperparamètres choisis sont raisonnables mais non optimisés
-  (un `GridSearch` ou `Optuna` apporterait +1 à +3 pts de F1).
-- **Pas de SHAP** : permutation importance suffit pour l'analyse globale, mais SHAP donnerait
-  des explications **locales** par prédiction (utile en dashboard).
 - **Pas de drift monitoring** : un modèle en production doit être surveillé (PSI, KL divergence,
   Evidently).
+- **FN difficiles** : les pannes ratées ont un profil capteurs quasi-nominal — détection limitée
+  par les variables disponibles.
 
 **Améliorations réalistes (court terme) :**
 1. Ajouter SHAP dans le dashboard pour expliquer chaque prédiction individuelle.

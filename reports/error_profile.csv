@@ -1,0 +1,5 @@
+category,vibration_rms,temperature_motor,current_phase_avg,pressure_level,rpm,hours_since_maintenance,ambient_temp
+FN,1.15,52.04,6.17,42.2,728.6,135.41,12.7
+FP,2.03,60.93,13.99,62.7,1165.0,135.22,14.0
+TN,1.14,48.17,6.14,46.0,857.4,110.26,13.0
+TP,2.04,63.02,8.12,47.8,816.5,163.14,13.0

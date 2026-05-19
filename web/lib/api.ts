@@ -41,6 +41,19 @@ export interface ModelInfoResponse {
   target: string;
   features: { numeric: string[]; categorical: string[] };
   best_metrics: Record<string, number>;
+  optimal_threshold?: number;
+  metrics_at_optimal_threshold?: Record<string, number>;
+  tuning?: {
+    best_params: Record<string, string | number>;
+    n_iter: number;
+    best_cv_f1: number;
+    best_cv_f1_std: number;
+  };
+}
+
+export interface ExplainResponse {
+  method: string;
+  top_features: Array<{ feature: string; mean_abs_shap: number }>;
 }
 
 class ApiError extends Error {
@@ -65,6 +78,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   health: () => request<HealthResponse>("/health"),
   modelInfo: () => request<ModelInfoResponse>("/model-info"),
+  explain: () => request<ExplainResponse>("/explain"),
   predict: (reading: SensorReading) =>
     request<PredictionResponse>("/predict", {
       method: "POST",
