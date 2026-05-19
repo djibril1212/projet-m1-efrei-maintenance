@@ -1,0 +1,44 @@
+# Git
+.git
+.gitignore
+.github
+
+# Python
+__pycache__
+*.py[cod]
+*.so
+.venv
+venv
+env
+.pytest_cache
+.mypy_cache
+
+# Jupyter
+.ipynb_checkpoints
+notebooks/
+
+# Node
+web/node_modules
+web/.next
+web/out
+web/.turbo
+
+# Documentation et figures (pas nécessaires pour l'image API)
+figures/
+reports/
+presentation/
+*.md
+*.pdf
+
+# IDE
+.idea
+.vscode
+.DS_Store
+
+# Tests
+tests/
+pytest.ini
+
+# Local
+.env*.local
+*.log

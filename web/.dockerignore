@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+.turbo
+.vercel
+.git
+.gitignore
+Dockerfile
+.dockerignore
+.env*.local
+*.log
+.DS_Store

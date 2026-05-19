@@ -1,0 +1,35 @@
+# Orchestration locale API + Dashboard
+# Lancement : docker compose up --build
+# Arrêt    : docker compose down
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: predictive-maintenance-api:latest
+    container_name: predmaint-api
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health').read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    image: predictive-maintenance-web:latest
+    container_name: predmaint-web
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

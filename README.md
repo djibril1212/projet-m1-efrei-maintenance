@@ -1,5 +1,10 @@
 # Système Intelligent Multi-Modèles pour la Maintenance Prédictive Industrielle
 
+[![CI](https://github.com/djibril1212/projet-m1-efrei-maintenance/actions/workflows/ci.yml/badge.svg)](https://github.com/djibril1212/projet-m1-efrei-maintenance/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11-blue.svg)
+![Next.js](https://img.shields.io/badge/Next.js-16-black.svg)
+![Tests](https://img.shields.io/badge/tests-36%20passing-success.svg)
+
 Projet M1 — EFREI Dev. Manager Full Stack — Année 2025-26.
 
 ## Vue d'ensemble
@@ -66,10 +71,20 @@ production (configurable à 0.073 pour zero-miss en cas critique).
 
 ## Installation
 
+### Option 1 — Local
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+### Option 2 — Docker (recommandé)
+
+```bash
+docker compose up --build
+# API     → http://localhost:8000
+# Dashboard → http://localhost:3000
 ```
 
 ## Utilisation
